@@ -110398,7 +110398,7 @@ async function run() {
         const workflow = process.env.GITHUB_WORKFLOW || '';
         const runnerOS = process.env.RUNNER_OS || '';
         const actor = process.env.GITHUB_ACTOR || '';
-        await app.client.chat.postMessage({
+        const prompt = await app.client.chat.postMessage({
             channel: channel_id,
             text: 'GitHub Actions Approval request',
             blocks: [
@@ -110467,8 +110467,17 @@ async function run() {
                 }
             ]
         });
-        app.action('slack-approval-approve', async ({ ack, client, body, logger }) => {
+        // Old prompts stay clickable, and Slack may send a click to any waiting run.
+        const isOwnPrompt = (body) => !!prompt.ts &&
+            !!prompt.channel &&
+            body.message?.ts === prompt.ts &&
+            body.channel?.id === prompt.channel;
+        app.action('slack-approval-approve', async ({ ack, client, body, logger, respond }) => {
             await ack();
+            if (!isOwnPrompt(body)) {
+                await tellClickNotCounted(respond, logger);
+                return;
+            }
             try {
                 const response_blocks = body.message?.blocks;
                 response_blocks.pop();
@@ -110490,8 +110499,12 @@ async function run() {
             }
             process.exit(0);
         });
-        app.action('slack-approval-reject', async ({ ack, client, body, logger }) => {
+        app.action('slack-approval-reject', async ({ ack, client, body, logger, respond }) => {
             await ack();
+            if (!isOwnPrompt(body)) {
+                await tellClickNotCounted(respond, logger);
+                return;
+            }
             try {
                 const response_blocks = body.message?.blocks;
                 response_blocks.pop();
@@ -110520,6 +110533,18 @@ async function run() {
         // Fail the workflow run if an error occurs
         if (error instanceof Error)
             coreExports.setFailed(error.message);
+    }
+}
+async function tellClickNotCounted(respond, logger) {
+    try {
+        await respond({
+            response_type: 'ephemeral',
+            replace_original: false,
+            text: 'Your click was not counted. The run behind this prompt is no longer waiting, or another waiting run received the click. If the run is still waiting, click again.'
+        });
+    }
+    catch (error) {
+        logger.error(error);
     }
 }
 
