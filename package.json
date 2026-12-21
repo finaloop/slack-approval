@@ -41,7 +41,7 @@
     "@slack/bolt": "^4.3.0"
   },
   "devDependencies": {
-    "@eslint/compat": "^1.2.9",
+    "@eslint/compat": "^2.1.1",
     "@jest/globals": "^29.7.0",
     "@rollup/plugin-commonjs": "^29.1.2",
     "@rollup/plugin-json": "^6.2.0",
