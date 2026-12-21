@@ -1,6 +1,6 @@
 ---
 name: statuses
-version: 2.0.1
+version: 2.0.2
 type: npm
 summary: HTTP status utility
 homepage:
@@ -44,4 +44,6 @@ licenses:
     [npm-downloads-image]: https://badgen.net/npm/dm/statuses
     [npm-url]: https://npmjs.org/package/statuses
     [npm-version-image]: https://badgen.net/npm/v/statuses
+    [ossf-scorecard-badge]: https://api.securityscorecards.dev/projects/github.com/jshttp/statuses/badge
+    [ossf-scorecard-visualizer]: https://kooltheba.github.io/openssf-scorecard-api-visualizer/#/projects/github.com/jshttp/statuses
 notices: []

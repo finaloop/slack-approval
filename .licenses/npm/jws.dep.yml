@@ -1,6 +1,6 @@
 ---
 name: jws
-version: 3.2.2
+version: 3.2.3
 type: npm
 summary: Implementation of JSON Web Signatures
 homepage:
