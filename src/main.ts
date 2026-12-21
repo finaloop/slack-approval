@@ -1,5 +1,5 @@
 import * as core from '@actions/core'
-import { App, BlockAction } from '@slack/bolt'
+import { App, BlockAction, Logger, RespondFn } from '@slack/bolt'
 
 const app = new App({
   token: process.env.SLACK_BOT_TOKEN,
@@ -29,7 +29,7 @@ export async function run(): Promise<void> {
     const runnerOS = process.env.RUNNER_OS || ''
     const actor = process.env.GITHUB_ACTOR || ''
 
-    await app.client.chat.postMessage({
+    const prompt = await app.client.chat.postMessage({
       channel: channel_id,
       text: 'GitHub Actions Approval request',
       blocks: [
@@ -99,10 +99,21 @@ export async function run(): Promise<void> {
       ]
     })
 
+    // Old prompts stay clickable, and Slack may send a click to any waiting run.
+    const isOwnPrompt = (body: BlockAction): boolean =>
+      !!prompt.ts &&
+      !!prompt.channel &&
+      body.message?.ts === prompt.ts &&
+      body.channel?.id === prompt.channel
+
     app.action(
       'slack-approval-approve',
-      async ({ ack, client, body, logger }) => {
+      async ({ ack, client, body, logger, respond }) => {
         await ack()
+        if (!isOwnPrompt(<BlockAction>body)) {
+          await tellClickNotCounted(respond, logger)
+          return
+        }
         try {
           const response_blocks = (<BlockAction>body).message?.blocks
           response_blocks.pop()
@@ -129,8 +140,12 @@ export async function run(): Promise<void> {
 
     app.action(
       'slack-approval-reject',
-      async ({ ack, client, body, logger }) => {
+      async ({ ack, client, body, logger, respond }) => {
         await ack()
+        if (!isOwnPrompt(<BlockAction>body)) {
+          await tellClickNotCounted(respond, logger)
+          return
+        }
         try {
           const response_blocks = (<BlockAction>body).message?.blocks
           response_blocks.pop()
@@ -160,5 +175,20 @@ export async function run(): Promise<void> {
   } catch (error) {
     // Fail the workflow run if an error occurs
     if (error instanceof Error) core.setFailed(error.message)
+  }
+}
+
+async function tellClickNotCounted(
+  respond: RespondFn,
+  logger: Logger
+): Promise<void> {
+  try {
+    await respond({
+      response_type: 'ephemeral',
+      replace_original: false,
+      text: 'Your click was not counted. The run behind this prompt is no longer waiting, or another waiting run received the click. If the run is still waiting, click again.'
+    })
+  } catch (error) {
+    logger.error(error)
   }
 }
