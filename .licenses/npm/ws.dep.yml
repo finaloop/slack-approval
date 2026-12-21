@@ -1,6 +1,6 @@
 ---
 name: ws
-version: 8.18.2
+version: 8.23.4
 type: npm
 summary: Simple to use, blazing fast and thoroughly tested websocket client and server
   for Node.js
@@ -34,6 +34,10 @@ licenses:
     [MIT](LICENSE)
 
     [`buffer.isutf8()`]: https://nodejs.org/api/buffer.html#bufferisutf8input
+    [`http.websocketMask()`]:
+      https://nodejs.org/api/http.html#httpwebsocketmasksource-mask-output-offset-length
+    [`http.websocketUnmask()`]:
+      https://nodejs.org/api/http.html#httpwebsocketunmaskbuffer-mask
     [bufferutil]: https://github.com/websockets/bufferutil
     [changelog]: https://github.com/websockets/ws/releases
     [client-report]: http://websockets.github.io/ws/autobahn/clients/

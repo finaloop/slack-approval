@@ -1,6 +1,6 @@
 ---
 name: proxy-addr
-version: 2.0.7
+version: 2.0.8
 type: npm
 summary: Determine address of proxied request
 homepage:
